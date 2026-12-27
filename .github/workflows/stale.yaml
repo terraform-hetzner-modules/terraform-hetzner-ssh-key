@@ -21,9 +21,7 @@ jobs:
         with:
           # see https://github.com/actions/stale#all-options
           repo-token: ${{ secrets.GITHUB_TOKEN }}
-          close-issue-label: stale
           close-issue-message: "This issue has been automatically closed because it has not had recent activity."
-          close-pr-label: stale
           close-pr-message: "This PR has been automatically closed because it has not had recent activity."
           days-before-stale: 30
           days-before-close: 60
