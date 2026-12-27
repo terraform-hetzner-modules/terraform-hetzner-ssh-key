@@ -12,11 +12,16 @@ Child module lock files do not constrain a consuming root configuration.
 Keep caller-supplied map keys stable to retain resource addresses.
 Unknown object properties may be discarded by Terraform's object conversion; check input property names.
 
+Document changes to engine or provider requirements, inputs, defaults, outputs, and resource addresses.
+Release incompatible changes in a new major version. When addresses change, provide `moved` blocks or
+explicit migration instructions. Explain which changes replace registered SSH keys.
+
 ## Checks
 
 Run `terraform init -backend=false`, `terraform validate`, and `terraform test` (or equivalent `tofu`
-commands). Initialize and validate each example and submodule separately. Tests use mock providers;
-no cloud credentials are needed and no real infrastructure is created.
+commands). Initialize and validate each example and `tests/setup/` separately. CI discovers these
+directories from tracked Terraform files. Tests use mock providers and run without cloud credentials
+or live infrastructure.
 Before release, check creation, a second no-change plan, updates, and teardown in a disposable Hetzner
 project. Mocks do not verify live API behavior, quotas, or capacity.
 
