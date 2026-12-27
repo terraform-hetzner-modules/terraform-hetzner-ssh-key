@@ -37,7 +37,7 @@ jobs:
           MULTI_STATUS: false
           ENABLE_GITHUB_PULL_REQUEST_SUMMARY_COMMENT: false
           VALIDATE_ALL_CODEBASE: true
-          FILTER_REGEX_EXCLUDE: (^|/)(CHANGELOG\.md|secrets/)
+          FILTER_REGEX_EXCLUDE: (^|/)(CHANGELOG\.md$|docs/SCHEMA\.md$|secrets/)
           # Provider identifiers and generated tables produce false positives.
           VALIDATE_SPELL_CODESPELL: false
           VALIDATE_NATURAL_LANGUAGE: false

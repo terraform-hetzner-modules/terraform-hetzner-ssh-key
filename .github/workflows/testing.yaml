@@ -61,8 +61,15 @@ jobs:
       - name: Validate modules, examples, and behavior
         env:
           TF_ENGINE: ${{ matrix.engine }}
+          TF_EXPECTED_VERSION: ${{ matrix.version }}
           TF_IN_AUTOMATION: "1"
         run: |
+          actual_version=$("$TF_ENGINE" version -json | jq -r '.terraform_version')
+          if [[ "$actual_version" != "$TF_EXPECTED_VERSION" ]]; then
+            printf 'Expected %s %s, got %s\n' "$TF_ENGINE" "$TF_EXPECTED_VERSION" "$actual_version" >&2
+            exit 1
+          fi
+
           "$TF_ENGINE" fmt -check -recursive
           # Discover tracked configurations, including nested modules and test helpers.
           mapfile -t directories < <(
@@ -78,7 +85,20 @@ jobs:
             "$TF_ENGINE" -chdir="$directory" init -backend=false -input=false -no-color
             "$TF_ENGINE" -chdir="$directory" validate -no-color
           done
-          "$TF_ENGINE" test -no-color
+
+          # Run every test suite, including those of the modules in modules/.
+          mapfile -t test_directories < <(
+            git ls-files -z -- '*.tftest.hcl' |
+              while IFS= read -r -d '' test_file; do
+                dirname "$(dirname "$test_file")"
+              done | sort -u
+          )
+          # Keep going after a failure, so that one run reports all of them.
+          test_status=0
+          for directory in "${test_directories[@]}"; do
+            "$TF_ENGINE" -chdir="$directory" test -no-color || test_status=1
+          done
+          exit "$test_status"
 
   lint:
     runs-on: ubuntu-latest
@@ -134,7 +154,7 @@ jobs:
           for directory in "${directories[@]}"; do
             args=(--chdir="$directory" --format compact --config="$GITHUB_WORKSPACE/.github/linters/.tflint.hcl")
             # Test helpers follow HashiCorp's single-file main.tf examples.
-            if [[ "$directory" == tests || "$directory" == tests/* ]]; then
+            if [[ "/$directory/" == */tests/* ]]; then
               args+=(--disable-rule=terraform_standard_module_structure)
             fi
             tflint "${args[@]}"
