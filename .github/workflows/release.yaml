@@ -55,6 +55,7 @@ jobs:
         env:
           TESTED_SHA: ${{ inputs.sha }}
           BOOTSTRAP_RELEASE: ${{ inputs.bootstrap }}
+          IS_TEMPLATE: ${{ github.event.repository.is_template }}
         run: |
           if [[ -n "${TESTED_SHA}" && "${TESTED_SHA}" != "$(git rev-parse HEAD)" ]]; then
             echo "::error::The branch has advanced since testing. Run Testing again before releasing." >&2
@@ -65,7 +66,15 @@ jobs:
           all="$(git tag --list | grep -E "${version}" || true)"
           contained="$(git tag --merged HEAD | grep -E "${version}" || true)"
 
-          if [[ "${BOOTSTRAP_RELEASE}" == "true" ]]; then
+          # A template is copied, not installed, so it never gets a version.
+          # In a repository made from one, this check does nothing.
+          if [[ "${IS_TEMPLATE}" == "true" && "${BOOTSTRAP_RELEASE}" == "true" ]]; then
+            echo "::error::This is a template repository, which never gets a release." >&2
+            exit 1
+          elif [[ "${IS_TEMPLATE}" == "true" ]]; then
+            echo "::notice::This is a template repository, which never gets a release."
+            mode=none
+          elif [[ "${BOOTSTRAP_RELEASE}" == "true" ]]; then
             if [[ "${GITHUB_REF}" != "refs/heads/main" ]]; then
               echo "::error::The first 0.1.0 release must come from main." >&2
               exit 1
