@@ -1,38 +1,18 @@
-# Maintenance and upgrade guide
+# Upgrading `terraform-hetzner-ssh-key`
 
-This module starts with Terraform >= 1.7 and `hetznercloud/hcloud ~> 1.70`.
-The test matrix covers Terraform 1.7.5/1.16.6 and OpenTofu 1.8.8/1.13.1.
-These are module compatibility tests; older engines are not necessarily in the provider's own supported test matrix.
+This module requires Terraform or OpenTofu `>= 1.7` and `hetznercloud/hcloud ~> 1.70`.
 
-## Before upgrading
+## Before you upgrade
 
-Back up your root configuration's state and commit its dependency lock file. Update the module version,
-run `terraform init -upgrade` (or `tofu init -upgrade`), and review the plan before applying it.
-Child module lock files do not constrain a consuming root configuration.
-Keep caller-supplied map keys stable to retain resource addresses.
-Unknown object properties may be discarded by Terraform's object conversion; check input property names.
+1. Back up the state of the root configuration that calls the module.
+2. Commit its `.terraform.lock.hcl`. A child module's lock file does not constrain the root.
+3. Change the module version in the root configuration.
+4. Run `terraform init -upgrade` or `tofu init -upgrade`.
+5. Run `terraform plan` or `tofu plan`. Review the plan and the lock file changes before applying anything.
 
-Document changes to engine or provider requirements, inputs, defaults, outputs, and resource addresses.
-Release incompatible changes in a new major version. When addresses change, provide `moved` blocks or
-explicit migration instructions. Explain which changes replace registered SSH keys.
+Check property names against the [documented inputs](../README.md#inputs). Terraform can silently discard
+unknown properties when converting a value to an object.
 
-## Checks
+Keep each entry in `keys` under the same map key so Terraform retains each registration's address.
 
-Run `terraform init -backend=false`, `terraform validate`, and `terraform test` (or equivalent `tofu`
-commands). Initialize and validate each example and `tests/setup/` separately. CI discovers these
-directories from tracked Terraform files. Tests use mock providers and run without cloud credentials
-or live infrastructure.
-Before release, check creation, a second no-change plan, updates, and teardown in a disposable Hetzner
-project. Mocks do not verify live API behavior, quotas, or capacity.
-
-## Provider coverage maintenance
-
-Formr generates the [schema report](SCHEMA.md). With the module initialized,
-run `formr schema . -o docs/SCHEMA.md` and `formr check . --report docs/SCHEMA.md`.
-Use the same engine and provider selections recorded in the report's provenance.
-The default policy checks inventory completeness and unresolved analysis. Strict interface coverage
-and exception annotations are not yet implemented, so a passing check does not approve omitted fields.
-Provider configuration belongs in the consuming root configuration; IDs and other computed attributes
-are provider-managed rather than creation inputs.
-
-Regenerate README inputs/outputs with `terraform-docs -c .github/linters/.terraform-docs.yml .`.
+No release has required a migration so far. The upgrade steps have not been tested in a live Hetzner project.
