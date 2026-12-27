@@ -19,7 +19,7 @@ module "ssh_keys" {
 ```
 
 The public key file must already exist. Reference `module.ssh_keys.ids.laptop` when creating servers.
-This module registers public keys; it does not generate key pairs.
+Changing a public key replaces its registration without changing SSH access on existing servers.
 
 ## Examples
 
@@ -28,18 +28,12 @@ This module registers public keys; it does not generate key pairs.
 
 ## Managing keys
 
-One invocation manages any number of keys through the `keys` map; an empty map creates none.
-Map keys are stable resource addresses and must be known during planning. Public key contents may
+An empty `keys` map creates no keys. Map keys must be known during planning. Public key contents may
 be computed. Each key's Hetzner name defaults to its map key; per-key labels override shared labels.
-Keep map keys stable when renaming keys in Hetzner to avoid unnecessary replacement.
 
 The `ids`, `names`, `fingerprints`, `public_keys`, and `labels` outputs use the same map keys.
 The `keys` output exposes the complete resource objects. Use `values(module.ssh_keys.ids)` with a
 server module's `ssh_keys`, or `values(module.ssh_keys.public_keys)` for a Storage Box's initial keys.
-Private keys are neither generated nor accepted by this module.
-
-Changing a public key replaces its registered key. Registering or updating a key does not update
-SSH access on existing servers; injected server keys are configured when the server is created.
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
@@ -83,8 +77,9 @@ SSH access on existing servers; injected server keys are configured when the ser
 ## Contributing
 
 See [CONTRIBUTING.md](docs/CONTRIBUTING.md) for local checks and contribution guidelines, and
-[UPGRADING.md](docs/UPGRADING.md) for compatibility and live acceptance checks. The generated
-[schema report](docs/SCHEMA.md) documents provider coverage and intentional omissions.
+[UPGRADING.md](docs/UPGRADING.md) for compatibility and live acceptance checks.
+The [architecture guide](docs/ARCHITECTURE.md) explains what changes when you replace a key.
+The [generated schema report](docs/SCHEMA.md) lists the provider fields.
 
 ## Authors
 
