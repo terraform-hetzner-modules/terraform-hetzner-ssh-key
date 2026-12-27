@@ -53,3 +53,6 @@ jobs:
           VALIDATE_SHELL_SHFMT: false
           # Terraform formatting runs in the hooks and both engines in Testing.
           VALIDATE_TERRAFORM_FMT: false
+          # TFLint runs in the hooks and in Testing, which know that test helpers
+          # keep their outputs in main.tf. This image does not.
+          VALIDATE_TERRAFORM_TFLINT: false
